@@ -25,7 +25,7 @@ import type {
   UserProfile,
 } from '../types/pension';
 
-const STORAGE_KEY = 'ai_pension_advisor_v7';
+const STORAGE_KEY = 'ai_pension_advisor_v8';
 
 interface PersistedState {
   profile: UserProfile;
