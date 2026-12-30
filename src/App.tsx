@@ -1,6 +1,5 @@
 import React from 'react';
 import { Layout } from './components/Layout';
-import { LifeJourneyPrologue } from './components/LifeJourneyPrologue';
 import { PensionProvider, usePension } from './context/PensionContext';
 import { InvestPage } from './pages/InvestPage';
 import { OverviewPage } from './pages/OverviewPage';
@@ -8,11 +7,7 @@ import { PlanPage } from './pages/PlanPage';
 import { RetirePage } from './pages/RetirePage';
 
 const AppContent: React.FC = () => {
-  const { route, prologueActive } = usePension();
-
-  if (prologueActive) {
-    return <LifeJourneyPrologue />;
-  }
+  const { route } = usePension();
 
   let page: React.ReactNode;
   switch (route) {

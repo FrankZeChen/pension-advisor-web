@@ -15,7 +15,6 @@ import type {
   ChatMessage,
   DecumulationAnalysis,
   GlidePathStyle,
-  LifePathId,
   MonteCarloResult,
   NavRoute,
   RebalanceRecord,
@@ -38,8 +37,6 @@ interface PersistedState {
   rebalanceLogs: RebalanceRecord[];
   pledge: BehavioralPledge;
   quizAnswers: Record<string, string>;
-  chosenPath?: LifePathId | null;
-  prologueSeen?: boolean;
 }
 
 const DEFAULT_LOGS: RebalanceRecord[] = [
@@ -68,12 +65,6 @@ const DEFAULT_PLEDGE: BehavioralPledge = {
 interface PensionContextValue {
   route: NavRoute;
   setRoute: (r: NavRoute) => void;
-  prologueActive: boolean;
-  enterWorkspace: (target?: NavRoute) => void;
-  replayPrologue: () => void;
-  chosenPath: LifePathId | null;
-  chooseLifePath: (id: LifePathId) => void;
-  clearChosenPath: () => void;
   profile: UserProfile;
   updateProfile: (patch: Partial<UserProfile>) => void;
   selectPreset: (presetId: string) => void;
@@ -148,23 +139,9 @@ export const PensionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const initial = useMemo(() => loadInitialState(), []);
 
   const [route, setRouteRaw] = useState<NavRoute>('overview');
-  const [prologueActive, setPrologueActive] = useState<boolean>(!(initial.prologueSeen ?? false));
-  const [prologueSeen, setPrologueSeen] = useState<boolean>(initial.prologueSeen ?? false);
   const setRoute = (r: NavRoute) => {
     setRouteRaw(r);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const enterWorkspace = (target: NavRoute = 'overview') => {
-    setPrologueSeen(true);
-    setPrologueActive(false);
-    setRouteRaw(target);
-    window.scrollTo({ top: 0 });
-  };
-
-  const replayPrologue = () => {
-    setPrologueActive(true);
-    window.scrollTo({ top: 0 });
   };
 
   const [profile, setProfile] = useState<UserProfile>(() => {
@@ -197,7 +174,6 @@ export const PensionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [earlyBearShock, setEarlyBearShock] = useState<boolean>(initial.earlyBearShock ?? false);
   const [pledge, setPledge] = useState<BehavioralPledge>(initial.pledge ?? DEFAULT_PLEDGE);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>(initial.quizAnswers ?? {});
-  const [chosenPath, setChosenPath] = useState<LifePathId | null>(initial.chosenPath ?? 'steady');
 
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
     {
@@ -223,8 +199,6 @@ export const PensionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         rebalanceLogs,
         pledge,
         quizAnswers,
-        chosenPath,
-        prologueSeen,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch {
@@ -241,8 +215,6 @@ export const PensionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     rebalanceLogs,
     pledge,
     quizAnswers,
-    chosenPath,
-    prologueSeen,
   ]);
 
   useEffect(() => {
@@ -335,52 +307,7 @@ export const PensionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const chooseLifePath = (id: LifePathId) => {
-    setChosenPath(id);
-    if (id === 'freedom') {
-      setProfile((prev) => ({
-        ...prev,
-        planningMode: 'individual',
-        retirementAge: prev.age < 55 ? 55 : Math.max(prev.age, prev.retirementAge),
-        extraMonthlySaving: Math.max(prev.extraMonthlySaving, 4500),
-        saveMoreTomorrowPct: Math.max(prev.saveMoreTomorrowPct, 35),
-      }));
-      setAnnuitySharePct(15);
-    } else if (id === 'guardian') {
-      setProfile((prev) => ({
-        ...prev,
-        planningMode: 'couple',
-        hasSpouse: true,
-        retirementAge: prev.id === 'my_plan' ? Math.max(prev.age, 60) : prev.retirementAge,
-        lossAversion: Math.min(5, Math.max(prev.lossAversion, 4)),
-      }));
-      setAnnuitySharePct(30);
-    } else {
-      setProfile((prev) => ({
-        ...prev,
-        planningMode: 'individual',
-        retirementAge: prev.id === 'my_plan' ? Math.max(prev.age, 60) : prev.retirementAge,
-        lossAversion: 3,
-      }));
-      setAnnuitySharePct(20);
-    }
-  };
-
-  const clearChosenPath = () => {
-    setChosenPath(null);
-    setProfile((prev) =>
-      prev.id === 'my_plan'
-        ? {
-            ...prev,
-            planningMode: 'individual',
-            retirementAge: Math.max(prev.age, DEFAULT_USER_PROFILE.retirementAge),
-          }
-        : prev
-    );
-  };
-
   const resetToMyPlan = () => {
-    setChosenPath(null);
     setProfile({ ...DEFAULT_USER_PROFILE, goals: { ...DEFAULT_USER_PROFILE.goals } });
     setScenarioId('baseline');
     setAnnuitySharePct(20);
@@ -461,12 +388,6 @@ export const PensionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       value={{
         route,
         setRoute,
-        prologueActive,
-        enterWorkspace,
-        replayPrologue,
-        chosenPath,
-        chooseLifePath,
-        clearChosenPath,
         profile,
         updateProfile,
         selectPreset,

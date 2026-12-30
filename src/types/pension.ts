@@ -20,7 +20,6 @@ export type GlidePathStyle = 'classic' | 'estrada_u';
 
 export type PlanningMode = 'individual' | 'couple';
 
-export type LifePathId = 'freedom' | 'steady' | 'guardian';
 
 export interface MajorLifeEvents {
   /** 子女教育预留（万元）与距今年数 */

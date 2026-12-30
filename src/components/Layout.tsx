@@ -17,7 +17,6 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
   const {
     route,
     setRoute,
-    replayPrologue,
     elderMode,
     setElderMode,
     setFiduciaryOpen,
@@ -77,16 +76,8 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
             })}
           </nav>
 
-          {/* 右侧：重温推演 + 大字版开关 */}
+          {/* 右侧：大字版开关 */}
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={replayPrologue}
-              className="cursor-pointer hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#FAF4E6] text-[#9E7223] hover:bg-[#F3E5C2] px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              人生推演
-            </button>
             <button
               type="button"
               onClick={() => setElderMode(!elderMode)}
@@ -130,28 +121,16 @@ export const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) =>
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  replayPrologue();
-                  setMobileMenuOpen(false);
-                }}
-                className="rounded-full bg-[#FAF4E6] py-2.5 text-sm font-medium text-[#9E7223]"
-              >
-                人生推演
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setElderMode(!elderMode);
-                  setMobileMenuOpen(false);
-                }}
-                className="rounded-full bg-[#F5F5F7] py-2.5 text-sm font-medium text-[#1D1D1F]"
-              >
-                {elderMode ? '关闭大字版' : '开启大字版'}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setElderMode(!elderMode);
+                setMobileMenuOpen(false);
+              }}
+              className="w-full rounded-full bg-[#F5F5F7] py-2.5 text-sm font-medium text-[#1D1D1F]"
+            >
+              {elderMode ? '关闭大字版' : '开启大字版'}
+            </button>
           </div>
         )}
       </header>

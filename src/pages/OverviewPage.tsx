@@ -1,15 +1,8 @@
 import React, { useState } from 'react';
-import { ArrowRight, ChevronDown, ChevronRight, FileText, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, FileText, RotateCcw } from 'lucide-react';
 import { usePension } from '../context/PensionContext';
 import { PRESET_PROFILES } from '../data/presets';
-import type { LifePathId } from '../types/pension';
 import { formatPct, formatWan, formatYuan } from '../utils/format';
-
-const PATH_LABEL: Record<LifePathId, string> = {
-  freedom: '自由远行',
-  steady: '稳步安澜',
-  guardian: '家族守护',
-};
 
 export const OverviewPage: React.FC = () => {
   const {
@@ -17,8 +10,6 @@ export const OverviewPage: React.FC = () => {
     updateProfile,
     selectPreset,
     resetToMyPlan,
-    chosenPath,
-    replayPrologue,
     setRoute,
     summary,
     monteCarlo,
@@ -36,28 +27,14 @@ export const OverviewPage: React.FC = () => {
 
   return (
     <div className="fade-up mx-auto max-w-[1220px] px-5 sm:px-6 pt-10 sm:pt-14 pb-6 space-y-9">
-      {/* 顶部清爽状态条 */}
-      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2.5">
-            {chosenPath && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF4E6] px-3.5 py-1 text-sm font-medium text-[#9E7223]">
-                <Sparkles className="h-3.5 w-3.5" />
-                当前方向：{PATH_LABEL[chosenPath]}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={replayPrologue}
-              className="cursor-pointer inline-flex items-center gap-1 text-sm text-[#6E6E73] hover:text-[#9E7223] transition-colors"
-            >
-              重温沉浸人生推演 →
-            </button>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1D1D1F] leading-tight">
-            把你选择的未来，落成可执行方案
-          </h1>
-        </div>
+      {/* 顶部清爽标题 */}
+      <section className="space-y-2.5">
+        <h1 className="text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#1D1D1F] leading-tight">
+          从容规划，你的退休生活
+        </h1>
+        <p className="text-base sm:text-lg text-[#6E6E73]">
+          拖动三个滑块，实时算出退休后每月能领多少钱
+        </p>
       </section>
 
       {/* 3 滑块实时互动算盘 */}
